@@ -1,6 +1,6 @@
 # discord-ci-status
 
-A GitHub Action that posts a CI or deploy failure to a Discord channel and deletes it again when the same workflow, job and branch go green. A channel only ever shows what is broken right now. A failure that has been fixed leaves no trace.
+A GitHub Action that posts a CI or deploy failure to a Discord channel, replaces it when the same failure repeats, and deletes it again when the same workflow, job and branch go green. A channel only ever shows what is broken right now, one message per failure, and pings once per breakage. A failure that has been fixed leaves no trace.
 
 ## Why
 
@@ -57,6 +57,7 @@ For a workflow with several jobs, add a notify job that needs the others and der
 ## How it works
 
 - On `failure` the action posts one red embed through the webhook. The embed links to the run, and the link carries a fragment, `#ci-status=<key>`, that GitHub ignores and Discord does not show. The key is `ci.yml/verify@feature/x`: workflow file, job id, branch. On a pull request the branch is the PR head, not `123/merge`.
+- A `failure` that repeats a red already in the channel for this key (a nightly failing a second night) replaces that embed with the new run's and carries no mention: the ping is for the moment something breaks, and the channel is the list of what is broken now, one message per key. This needs the bot token to read the channel; without it every red posts and pings.
 - On `success` the action asks the webhook for its channel, reads the channel with the bot token, and deletes every message that this webhook posted and that carries this key. Other embeds, other keys, other webhooks and human messages are never touched. Deletion goes through the webhook itself, which can only delete its own messages.
 - On `cancelled` or `skipped` nothing happens.
 - Discord rate limits are honoured (429 with `retry_after`). Any other Discord error is logged as a workflow warning and the step exits 0. A notification never turns a green build red, and never hides a red build behind a second failure.

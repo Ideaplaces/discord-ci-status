@@ -38,16 +38,36 @@ function fakeClient(messages = []) {
 }
 const quiet = { log: () => {}, warn: () => {} };
 
-test("failure posts one embed and deletes nothing", async () => {
+test("a first failure posts one embed with the mention and deletes nothing", async () => {
   const client = fakeClient();
-  const out = await run({ inputs: { webhook, botToken: "B", status: "failure", title: "r deploy failed" }, env, event: {}, client, ...quiet });
+  const out = await run({ inputs: { webhook, botToken: "B", status: "failure", title: "r deploy failed", mention: "<@1>" }, env, event: {}, client, ...quiet });
   assert.equal(out.action, "posted");
   assert.equal(out.key, key);
-  assert.equal(client.calls.length, 1);
-  const [, id, payload] = client.calls[0];
+  assert.deepEqual(client.calls.map((c) => c[0]), ["info", "list", "post"]);
+  const [, id, payload] = client.calls[2];
   assert.equal(id, "777");
+  assert.equal(payload.content, "<@1>");
   assert.equal(payload.embeds[0].title, ":x: r deploy failed");
   assert.ok(payload.embeds[0].url.endsWith(MARKER + encodeURIComponent(key)));
+});
+
+test("a failure that repeats a red already in the channel replaces it and mentions nobody", async () => {
+  const mk = (id, k) => ({ id, webhook_id: "777", embeds: [{ url: `https://github.com/r/actions/runs/1${MARKER}${encodeURIComponent(k)}` }] });
+  const client = fakeClient([mk("old", key), mk("other", "deploy.yml/build-and-deploy@develop")]);
+  const out = await run({ inputs: { webhook, botToken: "B", status: "failure", title: "t", mention: "<@1>" }, env, event: {}, client, ...quiet });
+  assert.equal(out.action, "replaced");
+  assert.deepEqual(out.deleted, ["old"]);
+  const posted = client.calls.find((c) => c[0] === "post")[2];
+  assert.equal(posted.content, undefined);
+  assert.deepEqual(client.calls.filter((c) => c[0] === "delete").map((c) => c[2]), ["old"]);
+});
+
+test("a failure without a bot token posts and mentions every time, as it cannot read the channel", async () => {
+  const client = fakeClient();
+  const out = await run({ inputs: { webhook, botToken: "", status: "failure", title: "t", mention: "<@1>" }, env, event: {}, client, ...quiet });
+  assert.equal(out.action, "posted");
+  assert.deepEqual(client.calls.map((c) => c[0]), ["post"]);
+  assert.equal(client.calls[0][2].content, "<@1>");
 });
 
 test("success deletes this key's earlier failures and only those", async () => {

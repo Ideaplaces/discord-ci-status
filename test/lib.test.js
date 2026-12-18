@@ -51,7 +51,7 @@ test("defaultDescription prefers the push commit, then the PR title, then the sh
   assert.match(defaultDescription(env, {}), /^\*\*Commit:\*\* abcdef0\n/);
 });
 
-test("failurePayload carries the marker, the red colour, the footer and the mention", () => {
+test("failurePayload carries the marker, the red colour and the footer, and no mention", () => {
   const p = failurePayload({
     env,
     event: {},
@@ -60,7 +60,7 @@ test("failurePayload carries the marker, the red colour, the footer and the ment
     footer: "production | tourcockpit.com",
     mention: "<@1>",
   });
-  assert.equal(p.content, "<@1>");
+  assert.equal(p.content, undefined);
   assert.equal(p.embeds.length, 1);
   const e = p.embeds[0];
   assert.equal(e.title, ":x: tour-platform CI failed");

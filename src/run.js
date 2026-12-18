@@ -14,10 +14,8 @@ export async function run({ inputs, env, event, client, log = console.log, warn 
 
   if (status === "failure") {
     // A red that repeats a red already in the channel (a nightly failing a
-    // second night) replaces it and mentions nobody: the ping is for the
-    // moment something breaks, and the channel is the list of what is broken
-    // now, one message per key. Without a bot token the channel cannot be read,
-    // so every red posts and pings, as before.
+    // second night) replaces it. Without a bot token the channel cannot be
+    // read, so every red posts.
     const earlier = inputs.botToken ? await sameKeyMessages(client, inputs.botToken, id, token, key) : [];
     const repeat = earlier.length > 0;
     const payload = failurePayload({
@@ -27,14 +25,13 @@ export async function run({ inputs, env, event, client, log = console.log, warn 
       title: inputs.title,
       description: inputs.description,
       footer: inputs.footer,
-      mention: repeat ? "" : inputs.mention,
     });
     const posted = await client.post(id, token, payload);
     for (const m of earlier) {
       await client.deleteOwn(id, token, m.id);
       log(`replaced earlier failure ${m.id} for ${key}`);
     }
-    log(`posted failure ${posted?.id || ""} for ${key}${repeat ? " (a repeat: no mention)" : ""}`);
+    log(`posted failure ${posted?.id || ""} for ${key}${repeat ? " (a repeat)" : ""}`);
     return { action: repeat ? "replaced" : "posted", key, messageId: posted?.id, deleted: earlier.map((m) => m.id) };
   }
 

@@ -28,7 +28,7 @@ inputs:
     required: false
     default: ""
   mention:
-    description: 'Message text posted above the embed on failure, for example "<@908834861526175844>" to ping someone.'
+    description: 'Ignored since v1.1.0: a red reaches a person through its C3 fixer, never a ping on the embed. Kept so existing workflows still parse.'
     required: false
     default: ""
   key:

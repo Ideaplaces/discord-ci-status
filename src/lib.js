@@ -47,7 +47,7 @@ export function defaultDescription(env, event) {
   return `**Commit:** ${commit}\n**Branch:** ${branch}\n**By:** ${actor}`;
 }
 
-export function failurePayload({ env, event, key, title, description, footer, mention }) {
+export function failurePayload({ env, event, key, title, description, footer }) {
   const embed = {
     title: `:x: ${title}`,
     description: description || defaultDescription(env, event),
@@ -56,9 +56,7 @@ export function failurePayload({ env, event, key, title, description, footer, me
     timestamp: new Date().toISOString(),
   };
   if (footer) embed.footer = { text: footer };
-  const payload = { embeds: [embed] };
-  if (mention) payload.content = mention;
-  return payload;
+  return { embeds: [embed] };
 }
 
 // Messages this webhook posted for this key. Anything else in the channel,

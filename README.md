@@ -1,6 +1,6 @@
 # discord-ci-status
 
-A GitHub Action that posts a CI or deploy failure to a Discord channel, replaces it when the same failure repeats, and deletes it again when the same workflow, job and branch go green. A channel only ever shows what is broken right now, one message per failure, and pings once per breakage. A failure that has been fixed leaves no trace.
+A GitHub Action that posts a CI or deploy failure to a Discord channel, replaces it when the same failure repeats, and deletes it again when the same workflow, job and branch go green. A channel only ever shows what is broken right now, one message per failure, and pings nobody. A failure that has been fixed leaves no trace.
 
 ## Why
 
@@ -20,7 +20,6 @@ Last step of the job, with `if: always()`:
           status: ${{ job.status }}
           title: myproject production build failed
           footer: production | myproject.com
-          mention: "<@908834861526175844>"
 ```
 
 For a workflow with several jobs, add a notify job that needs the others and derive the status from their results:
@@ -51,18 +50,22 @@ For a workflow with several jobs, add a notify job that needs the others and der
 | `title` | yes | Title of the failure embed. The `:x:` prefix is added. |
 | `description` | no | Body of the embed. Default: commit line, branch, actor. |
 | `footer` | no | Footer text, for example `production | tourcockpit.com`. |
-| `mention` | no | Message text above the embed on failure, for example `<@USER_ID>`. Mentions are what make Discord notify someone whose server setting is "only @mentions". |
+| `mention` | no | Ignored since v1.1.0, kept so existing workflows still parse. See "Nobody is pinged". |
 | `key` | no | What a green run clears. Default `<workflow file>/<job id>@<branch>`. |
 
 ## How it works
 
 - On `failure` the action posts one red embed through the webhook. The embed links to the run, and the link carries a fragment, `#ci-status=<key>`, that GitHub ignores and Discord does not show. The key is `ci.yml/verify@feature/x`: workflow file, job id, branch. On a pull request the branch is the PR head, not `123/merge`.
-- A `failure` that repeats a red already in the channel for this key (a nightly failing a second night) replaces that embed with the new run's and carries no mention: the ping is for the moment something breaks, and the channel is the list of what is broken now, one message per key. This needs the bot token to read the channel; without it every red posts and pings.
+- A `failure` that repeats a red already in the channel for this key (a nightly failing a second night) replaces that embed with the new run's: the channel is the list of what is broken now, one message per key. This needs the bot token to read the channel; without it every red posts.
 - On `success` the action asks the webhook for its channel, reads the channel with the bot token, and deletes every message that this webhook posted and that carries this key. Other embeds, other keys, other webhooks and human messages are never touched. Deletion goes through the webhook itself, which can only delete its own messages.
 - On `cancelled` or `skipped` nothing happens.
 - Discord rate limits are honoured (429 with `retry_after`). Any other Discord error is logged as a workflow warning and the step exits 0. A notification never turns a green build red, and never hides a red build behind a second failure.
 
 No dependencies, no build step. Node 24, `fetch`, one file per concern under `src/`.
+
+## Nobody is pinged
+
+Since v1.1.0 the embed carries no mention, whatever the workflow passes. Every Ideaplaces repo using this action has a C3 fixer that picks up a red on its default branch or `develop` within minutes (`ideaplaces-ci-red`, `tour-ci-red`, `docs-ci-red`) and gets it green, which deletes the embed. Which pull request runs post is each workflow's own `if:` (TourCockpit posts its `fix/auto-*` reds because that post wakes `tour-ci-red`). A person hears about a red only when the fixer asks them, in its own message next to the embed. Chip, 2026-12-18, on an ideaplaces-meta rules embed that pinged him two days running: "it should have fixed it by itself. This kind of message is not useful here."
 
 ## Development
 

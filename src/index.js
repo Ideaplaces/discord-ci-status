@@ -25,7 +25,6 @@ const inputs = {
   title: input("title"),
   description: input("description"),
   footer: input("footer"),
-  mention: input("mention"),
   key: input("key"),
 };
 

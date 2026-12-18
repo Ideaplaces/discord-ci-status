@@ -38,7 +38,7 @@ function fakeClient(messages = []) {
 }
 const quiet = { log: () => {}, warn: () => {} };
 
-test("a first failure posts one embed with the mention and deletes nothing", async () => {
+test("a first failure posts one embed, mentions nobody and deletes nothing", async () => {
   const client = fakeClient();
   const out = await run({ inputs: { webhook, botToken: "B", status: "failure", title: "r deploy failed", mention: "<@1>" }, env, event: {}, client, ...quiet });
   assert.equal(out.action, "posted");
@@ -46,7 +46,7 @@ test("a first failure posts one embed with the mention and deletes nothing", asy
   assert.deepEqual(client.calls.map((c) => c[0]), ["info", "list", "post"]);
   const [, id, payload] = client.calls[2];
   assert.equal(id, "777");
-  assert.equal(payload.content, "<@1>");
+  assert.equal(payload.content, undefined);
   assert.equal(payload.embeds[0].title, ":x: r deploy failed");
   assert.ok(payload.embeds[0].url.endsWith(MARKER + encodeURIComponent(key)));
 });
@@ -62,12 +62,12 @@ test("a failure that repeats a red already in the channel replaces it and mentio
   assert.deepEqual(client.calls.filter((c) => c[0] === "delete").map((c) => c[2]), ["old"]);
 });
 
-test("a failure without a bot token posts and mentions every time, as it cannot read the channel", async () => {
+test("a failure without a bot token posts every time, as it cannot read the channel, and mentions nobody", async () => {
   const client = fakeClient();
   const out = await run({ inputs: { webhook, botToken: "", status: "failure", title: "t", mention: "<@1>" }, env, event: {}, client, ...quiet });
   assert.equal(out.action, "posted");
   assert.deepEqual(client.calls.map((c) => c[0]), ["post"]);
-  assert.equal(client.calls[0][2].content, "<@1>");
+  assert.equal(client.calls[0][2].content, undefined);
 });
 
 test("success deletes this key's earlier failures and only those", async () => {

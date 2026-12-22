@@ -65,7 +65,7 @@ No dependencies, no build step. Node 24, `fetch`, one file per concern under `sr
 
 ## Nobody is pinged
 
-Since v1.1.0 the embed carries no mention, whatever the workflow passes. Every Ideaplaces repo using this action has a C3 fixer that picks up a red on its default branch or `develop` within minutes (`ideaplaces-ci-red`, `tour-ci-red`, `docs-ci-red`) and gets it green, which deletes the embed. Which pull request runs post is each workflow's own `if:` (TourCockpit posts its `fix/auto-*` reds because that post wakes `tour-ci-red`). A person hears about a red only when the fixer asks them, in its own message next to the embed. Chip, 2026-12-18, on an ideaplaces-meta rules embed that pinged him two days running: "it should have fixed it by itself. This kind of message is not useful here."
+Since v1.1.0 the embed carries no mention, whatever the workflow passes. Every Ideaplaces repo using this action has a C3 fixer that picks up a red on its default branch or `develop` within minutes (`ideaplaces-ci-red`, `tour-ci-red`, `docs-ci-red`) and gets it green, which deletes the embed. Which pull request runs post is each workflow's own `if:` (Faronord posts its `fix/auto-*` reds because that post wakes `tour-ci-red`). A person hears about a red only when the fixer asks them, in its own message next to the embed. Chip, 2026-12-18, on an ideaplaces-meta rules embed that pinged him two days running: "it should have fixed it by itself. This kind of message is not useful here."
 
 ## Development
 

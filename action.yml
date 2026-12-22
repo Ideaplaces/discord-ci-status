@@ -24,7 +24,7 @@ inputs:
     required: false
     default: ""
   footer:
-    description: Footer text of the failure embed, for example "production | tourcockpit.com".
+    description: Footer text of the failure embed, for example "production | faronord.com".
     required: false
     default: ""
   mention:

@@ -57,7 +57,7 @@ test("failurePayload carries the marker, the red colour and the footer, and no m
     event: {},
     key: "k@main",
     title: "tour-platform CI failed",
-    footer: "production | tourcockpit.com",
+    footer: "production | faronord.com",
     mention: "<@1>",
   });
   assert.equal(p.content, undefined);
@@ -65,7 +65,7 @@ test("failurePayload carries the marker, the red colour and the footer, and no m
   const e = p.embeds[0];
   assert.equal(e.title, ":x: tour-platform CI failed");
   assert.equal(e.color, RED);
-  assert.deepEqual(e.footer, { text: "production | tourcockpit.com" });
+  assert.deepEqual(e.footer, { text: "production | faronord.com" });
   assert.ok(e.url.endsWith(MARKER + "k%40main"));
   assert.match(e.timestamp, /^\d{4}-\d{2}-\d{2}T/);
 });

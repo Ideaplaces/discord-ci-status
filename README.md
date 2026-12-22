@@ -49,7 +49,7 @@ For a workflow with several jobs, add a notify job that needs the others and der
 | `status` | yes | `success`, `failure`, `cancelled` or `skipped`. Usually `${{ job.status }}`. |
 | `title` | yes | Title of the failure embed. The `:x:` prefix is added. |
 | `description` | no | Body of the embed. Default: commit line, branch, actor. |
-| `footer` | no | Footer text, for example `production | tourcockpit.com`. |
+| `footer` | no | Footer text, for example `production | faronord.com`. |
 | `mention` | no | Ignored since v1.1.0, kept so existing workflows still parse. See "Nobody is pinged". |
 | `key` | no | What a green run clears. Default `<workflow file>/<job id>@<branch>`. |
 

@@ -15,6 +15,17 @@ export function streamKey(env) {
   return `${file}/${job}@${branch}`;
 }
 
+// Owners whose every repo using this action is watched by a C3 fixer that polls
+// GitHub (ideaplaces-ci-red finds them by searching for this action). Their reds
+// are not posted: the embed told the fixer nothing, and once the fixer got the
+// branch green and the embed was deleted, Discord kept the channel unread.
+export const FIXED_BY_C3 = ["Ideaplaces"];
+
+export function fixedByC3(env) {
+  const owner = (env.GITHUB_REPOSITORY || "").split("/")[0].toLowerCase();
+  return FIXED_BY_C3.some((o) => o.toLowerCase() === owner);
+}
+
 export function runUrl(env) {
   const server = env.GITHUB_SERVER_URL || "https://github.com";
   return `${server}/${env.GITHUB_REPOSITORY}/actions/runs/${env.GITHUB_RUN_ID}`;

@@ -2,7 +2,8 @@ name: Discord CI status
 description: >-
   Posts a CI or deploy failure to a Discord channel through a webhook, and deletes
   it again once the same workflow, job and branch go green. A channel only ever
-  shows what is broken right now.
+  shows what is broken right now. In an Ideaplaces repo a red is not posted: its
+  C3 fixer reads GitHub.
 inputs:
   webhook:
     description: Discord webhook URL for the channel. Empty means do nothing.

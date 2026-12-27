@@ -17,7 +17,7 @@ jobs:
       - run: npm test
 
       # The action reporting on its own test run is the live smoke test: real
-      # webhook, real channel, real bot. Red posts, green clears.
+      # webhook, real channel, real bot. Green clears; a red posts nothing, as this repo is Ideaplaces.
       - name: Discord CI status
         if: always()
         uses: ./

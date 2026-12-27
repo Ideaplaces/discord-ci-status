@@ -4,10 +4,10 @@ import { run } from "../src/run.js";
 import { MARKER } from "../src/lib.js";
 
 const env = {
-  GITHUB_WORKFLOW_REF: "Ideaplaces/r/.github/workflows/deploy.yml@refs/heads/main",
+  GITHUB_WORKFLOW_REF: "CatalyzeUp/r/.github/workflows/deploy.yml@refs/heads/main",
   GITHUB_JOB: "build-and-deploy",
   GITHUB_REF_NAME: "main",
-  GITHUB_REPOSITORY: "Ideaplaces/r",
+  GITHUB_REPOSITORY: "CatalyzeUp/r",
   GITHUB_RUN_ID: "42",
   GITHUB_ACTOR: "crarau",
 };
@@ -68,6 +68,25 @@ test("a failure without a bot token posts every time, as it cannot read the chan
   assert.equal(out.action, "posted");
   assert.deepEqual(client.calls.map((c) => c[0]), ["post"]);
   assert.equal(client.calls[0][2].content, undefined);
+});
+
+test("a failure in an Ideaplaces repo posts nothing: its C3 fixer reads GitHub, and a post deleted later leaves the channel unread", async () => {
+  const ideaplaces = { ...env, GITHUB_REPOSITORY: "Ideaplaces/r", GITHUB_WORKFLOW_REF: "Ideaplaces/r/.github/workflows/deploy.yml@refs/heads/main" };
+  for (const botToken of ["B", ""]) {
+    const client = fakeClient();
+    const out = await run({ inputs: { webhook, botToken, status: "failure", title: "r deploy failed" }, env: ideaplaces, event: {}, client, ...quiet });
+    assert.equal(out.action, "none");
+    assert.equal(out.key, key);
+    assert.equal(client.calls.length, 0);
+  }
+});
+
+test("success in an Ideaplaces repo still clears the failures posted before", async () => {
+  const ideaplaces = { ...env, GITHUB_REPOSITORY: "Ideaplaces/r" };
+  const mk = (id) => ({ id, webhook_id: "777", embeds: [{ url: `u${MARKER}${encodeURIComponent(key)}` }] });
+  const client = fakeClient([mk("a")]);
+  const out = await run({ inputs: { webhook, botToken: "B", status: "success", title: "t" }, env: ideaplaces, event: {}, client, ...quiet });
+  assert.deepEqual(out.deleted, ["a"]);
 });
 
 test("success deletes this key's earlier failures and only those", async () => {

@@ -1,7 +1,7 @@
 // The orchestration: given inputs, env and a client, post or clean up.
 // Returns what it did so the entry point and the tests can report it.
 
-import { failurePayload, parseWebhook, staleMessages, streamKey } from "./lib.js";
+import { failurePayload, fixedByC3, parseWebhook, staleMessages, streamKey } from "./lib.js";
 
 export async function run({ inputs, env, event, client, log = console.log, warn = console.warn }) {
   const status = (inputs.status || "").toLowerCase();
@@ -11,6 +11,11 @@ export async function run({ inputs, env, event, client, log = console.log, warn 
   }
   const { id, token } = parseWebhook(inputs.webhook);
   const key = inputs.key || streamKey(env);
+
+  if (status === "failure" && fixedByC3(env)) {
+    log(`failure for ${key}: not posted, its C3 fixer reads GitHub and asks a person itself`);
+    return { action: "none", key };
+  }
 
   if (status === "failure") {
     // A red that repeats a red already in the channel (a nightly failing a

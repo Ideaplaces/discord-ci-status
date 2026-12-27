@@ -5,6 +5,7 @@ import {
   RED,
   defaultDescription,
   failurePayload,
+  fixedByC3,
   markedUrl,
   parseWebhook,
   staleMessages,
@@ -98,4 +99,13 @@ test("staleMessages keeps only this webhook's embeds for exactly this key", () =
     staleMessages(messages, "W", "ci.yml/verify@main").map((m) => m.id),
     ["1", "8"],
   );
+});
+
+test("fixedByC3 matches the whole owner, ignoring case, and nothing else", () => {
+  assert.equal(fixedByC3({ GITHUB_REPOSITORY: "Ideaplaces/r" }), true);
+  assert.equal(fixedByC3({ GITHUB_REPOSITORY: "ideaplaces/r" }), true);
+  assert.equal(fixedByC3({ GITHUB_REPOSITORY: "Ideaplaces-tools/r" }), false);
+  assert.equal(fixedByC3({ GITHUB_REPOSITORY: "CatalyzeUp/Ideaplaces" }), false);
+  assert.equal(fixedByC3({ GITHUB_REPOSITORY: "" }), false);
+  assert.equal(fixedByC3({}), false);
 });
